@@ -1,5 +1,7 @@
 # gentle-omniroute
 
+![Gentle OmniRoute](assets/banner.svg)
+
 Un proveedor de Pi para los modelos Claude y Codex que anuncia tu OmniRoute. Funciona debajo de Gentle Shell; no reemplaza `anthropic`, no importa claves de otros proveedores y no selecciona un modelo por vos. [English](README.md).
 
 ## Instalar desde GitHub

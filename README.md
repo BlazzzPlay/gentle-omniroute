@@ -1,5 +1,7 @@
 # gentle-omniroute
 
+![Gentle OmniRoute](assets/banner.svg)
+
 A native Pi provider for Claude and Codex models advertised by your OmniRoute instance. Works under Gentle Shell without replacing Anthropic, importing other providers’ keys, or choosing a model for you. [Español](README.es.md).
 
 ## Install from GitHub

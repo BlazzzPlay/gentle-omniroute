@@ -12,6 +12,7 @@
   ],
   "files": [
     "extensions/",
+    "assets/",
     "README.md",
     "README.es.md",
     "VERSIONING.md",
