@@ -1,10 +1,12 @@
+<p align="center"><img src="assets/social-preview.png" alt="Gentle OmniRoute: Claude and Codex model discovery for Pi"></p>
+
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
+
 # gentle-omniroute
 
-![Gentle OmniRoute](assets/banner.svg)
+A native Pi provider for Claude and Codex models advertised by your OmniRoute instance. Works under Gentle Shell without replacing Anthropic, importing other providers’ keys, or choosing a model for you.
 
-A native Pi provider for Claude and Codex models advertised by your OmniRoute instance. Works under Gentle Shell without replacing Anthropic, importing other providers’ keys, or choosing a model for you. [Español](README.es.md).
-
-## Install from GitHub
+## Install
 
 ```sh
 pi install git:github.com/BlazzzPlay/gentle-omniroute
@@ -26,3 +28,7 @@ An empty authorized catalog or an access denial clears the active list. HTTP 401
 `npm test` runs isolated tests with synthetic credentials. `npm run check` checks syntax. Neither requires a router or real credentials.
 
 Maintainers: [Versioning and release criteria](VERSIONING.md).
+
+## License
+
+[MIT](LICENSE).
