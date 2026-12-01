@@ -29,6 +29,16 @@ Una respuesta vacía o acceso denegado borra la lista activa. Ante HTTP 401/403,
 
 Mantenimiento: [Versionado y criterios de publicación](VERSIONING.md).
 
+## Hecho con Gentle-AI
+
+<div align="center">
+
+<a href="https://github.com/Gentleman-Programming/gentle-ai">
+  <img width="320" src="https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/docs/assets/brand/built-with-gentle-ai.png" alt="Built with Gentle-AI" />
+</a>
+
+</div>
+
 ## Licencia
 
 [MIT](LICENSE).

@@ -29,6 +29,16 @@ An empty authorized catalog or an access denial clears the active list. HTTP 401
 
 Maintainers: [Versioning and release criteria](VERSIONING.md).
 
+## Built with Gentle-AI
+
+<div align="center">
+
+<a href="https://github.com/Gentleman-Programming/gentle-ai">
+  <img width="320" src="https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/docs/assets/brand/built-with-gentle-ai.png" alt="Built with Gentle-AI" />
+</a>
+
+</div>
+
 ## License
 
 [MIT](LICENSE).
