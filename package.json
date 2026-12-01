@@ -1,0 +1,36 @@
+{
+  "name": "gentle-omniroute",
+  "version": "0.1.0",
+  "description": "Authenticated OmniRoute Claude and Codex model discovery for Pi and Gentle Shell",
+  "type": "module",
+  "license": "MIT",
+  "author": "BlazzzPlay",
+  "keywords": [
+    "pi-package",
+    "gentle-shell-extension",
+    "omniroute"
+  ],
+  "files": [
+    "extensions/",
+    "README.md",
+    "README.es.md",
+    "VERSIONING.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --experimental-vm-modules --test test/*.test.mjs",
+    "check": "for file in extensions/*.js; do node --check \"$file\" || exit 1; done"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=23.6.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/omniroute.js"
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {makeProvider} from '../extensions/provider.js';
+import {connection} from '../extensions/connection.js';
+
+function fixture() {
+  let writeFailure = false;
+  const cache = new Map(), calls = [], screens = [], transports = [];
+  let rows=[], offline=false, httpStatus=200, input='fixture-only-key';
+  const ui={custom:factory=>new Promise(resolve=>{
+    const dialog=factory({requestRender(){}},null,null,resolve);
+    dialog.handleInput(`\x1b[200~${input}\x1b[201~`); screens.push(dialog.render(100));
+    dialog.handleInput(input?'\r':'\x1b'); dialog.dispose();
+  })};
+  const omni=makeProvider(connection(), {native:{claude:[],codex:[]},getUI:()=>ui,
+    read:k=>cache.get(k),save:(k,v)=>{if(writeFailure)throw Error('unwritable'); cache.set(k,v);},
+    transport:api=>({streamSimple:(...args)=>transports.push([api,...args])}),
+    request:async(url,opts)=>{calls.push({url,...opts}); if(offline) throw Error('offline');
+      return new Response(JSON.stringify({data:rows}),{status:httpStatus});},
+  });
+  const provider=omni.provider, signal=new AbortController().signal;
+  return {provider,calls,screens,cache,transports,status:omni.status,
+    login:key=>{input=key; return provider.auth.apiKey.login({signal});},
+    rows:r=>{rows=r;}, offline:()=>{offline=true;}, denied:code=>{httpStatus=code;},
+    refresh:(credential,allowNetwork=true)=>provider.refreshModels({credential,allowNetwork,signal,publish:async p=>{p.update();return true;}}),
+    ids:()=>provider.getModels().map(m=>m.id), failWrites:()=>{writeFailure=true;},
+  };
+}
+
+test('native login masks pasted keys, supports cancellation and keeps independent cache scopes', async()=>{
+  const h=fixture(), credential=await h.login('fixture-only-key');
+  assert.equal(credential.key,'fixture-only-key'); assert.ok(!JSON.stringify(h.screens).includes(credential.key));
+  assert.deepEqual((await h.provider.auth.apiKey.resolve({credential})).auth,{apiKey:credential.key});
+  assert.notDeepEqual((await h.login('other-fixture')).env,credential.env);
+  await assert.rejects(h.login(''),/cancelled/);
+});
+
+test('one authorized catalog request discovers mixed transports without fallback IDs', async()=>{
+  const h=fixture(); assert.deepEqual(h.ids(),[]);
+  await h.refresh(undefined); assert.equal(h.calls.length,0);
+  const cred=await h.login('fixture-only-key');
+  h.rows(['cc/claude-future','codex/new','codex/new-high','cx/new','codex/../bad','foreign/model','codex/new'].map(id=>({id})));
+  await h.refresh(cred); assert.deepEqual(h.ids(),['cc/claude-future','codex/new']);
+  assert.equal(h.calls.length,1); assert.equal(h.calls[0].url,'http://localhost:20128/v1/models');
+  assert.equal(h.calls[0].headers.Authorization,`Bearer ${cred.key}`); assert.equal(h.calls[0].redirect,'error');
+  for(const model of h.provider.getModels()) {
+    assert.equal(model.provider,'omniroute'); assert.equal(model.contextWindow,4096); assert.equal(model.reasoning,false);
+    h.provider.streamSimple(model,{}, {sessionId:'test-session'});
+  }
+  assert.deepEqual(h.transports.map(([api,m])=>[api,m.baseUrl]),[['anthropic-messages','http://localhost:20128'],['openai-responses','http://localhost:20128/v1']]);
+  assert.equal(h.transports[1][3].headers['x-omniroute-session'],'test-session');
+  assert.ok(!JSON.stringify([...h.cache]).includes(cred.key));
+});
+
+test('network failure retains only the active login catalog',async()=>{
+  const h=fixture(), a=await h.login('a'), b=await h.login('b');
+  h.rows([{id:'codex/a'}]); await h.refresh(a); h.offline();
+  await h.refresh(a); assert.deepEqual(h.ids(),['codex/a']); assert.match(h.status(),/cached/);
+  await h.refresh({...a,key:'rotated'}); assert.deepEqual(h.ids(),[]);
+  await h.refresh(b); assert.deepEqual(h.ids(),[]); await h.refresh(undefined); assert.deepEqual(h.ids(),[]);
+});
+test('failed empty snapshot write does not resurrect stale models in the session',async()=>{
+  const h=fixture(), a=await h.login('a'); h.rows([{id:'codex/a'}]); await h.refresh(a);
+  h.failWrites(); h.rows([]); await h.refresh(a); assert.match(h.status(),/write failed/);
+  await h.refresh(a,false); assert.deepEqual(h.ids(),[]);
+  await h.refresh(await h.login('b'),false); await h.refresh(a,false); assert.deepEqual(h.ids(),[]);
+});
+for(const reason of ['empty',401,403]) test(`${reason} clears the prior catalog, including offline`,async()=>{
+  const h=fixture(), a=await h.login('a'); h.rows([{id:'cc/claude-a'}]); await h.refresh(a);
+  if(reason==='empty') h.rows([{id:'other/model'}]); else h.denied(reason);
+  await h.refresh(a); assert.deepEqual(h.ids(),[]);
+  assert.equal(h.status(), reason === 'empty' ? 'OmniRoute: 0 models (live).' : 'OmniRoute: 0 models (access denied; check your API key with /login).');
+  await h.refresh(a,false); assert.deepEqual(h.ids(),[]);
+});
