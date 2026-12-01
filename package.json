@@ -1,6 +1,6 @@
 {
   "name": "gentle-omniroute",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Authenticated OmniRoute Claude and Codex model discovery for Pi and Gentle Shell",
   "type": "module",
   "license": "MIT",

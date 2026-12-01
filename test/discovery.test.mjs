@@ -35,6 +35,16 @@ test('native login masks pasted keys, supports cancellation and keeps independen
   await assert.rejects(h.login(''),/cancelled/);
 });
 
+test('resolved network credential seeds offline discovery only for the original login',async()=>{
+  const h=fixture(), credential=await h.login('fixture-only-key');
+  const result=await h.provider.auth.apiKey.resolve({credential});
+  const model='codex/gpt-6.2-astra'; h.rows([{id:model}]);
+  await h.refresh({type:'api_key',key:result.auth.apiKey,env:result.env});
+  await h.refresh(await h.login(credential.key),false); assert.deepEqual(h.ids(),[]);
+  await h.refresh(credential,false); assert.deepEqual(h.ids(),[model]);
+  assert.equal(h.calls.length,1);
+});
+
 test('one authorized catalog request discovers mixed transports without fallback IDs', async()=>{
   const h=fixture(); assert.deepEqual(h.ids(),[]);
   await h.refresh(undefined); assert.equal(h.calls.length,0);

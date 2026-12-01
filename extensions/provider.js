@@ -74,7 +74,7 @@ export function makeProvider({url, provider:id}, {native, transport, getUI, read
       return {type:'api_key', key, env:{OMNI_CATALOG_SCOPE:randomUUID()}};
     },
     async resolve({credential}) {
-      return credential?.key ? {auth:{apiKey:credential.key},source:'OmniRoute login'} : undefined;
+      return credential?.key ? {auth:{apiKey:credential.key},env:{OMNI_CATALOG_SCOPE:credential.env?.OMNI_CATALOG_SCOPE},source:'OmniRoute login'} : undefined;
     },
   };
   return {provider:{id, name:'OmniRoute', baseUrl:url, auth:{apiKey}, getModels:()=>models,
