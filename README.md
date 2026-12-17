@@ -4,19 +4,23 @@
 
 # gentle-omniroute
 
-A native Pi provider for Claude and Codex models advertised by your OmniRoute instance. Works under Gentle Shell without replacing Anthropic, importing other providers’ keys, or choosing a model for you.
+Discover the Claude and Codex models advertised by your OmniRoute instance. Use the Pi extension or the local integration for [Gentle Shell](https://github.com/Gentleman-Programming/gentle-shell) and [Gentle Shell GPUI](https://github.com/Gentleman-Programming/gentle-shell-gpui). Choose one installation per profile.
 
-## Install
+## Standalone Pi
 
 ```sh
 pi install git:github.com/BlazzzPlay/gentle-omniroute
 ```
 
+To update the extension, run `pi update` and restart Pi.
+
 ## Gentle Shell 5.4.0 and GPUI
 
-From this source checkout, run the following once against a trusted, unmodified `gentle-pi` 5.4.0 installation. This is a local modification, not an official Shell release. Do not also load the standalone extension in that Shell profile.
+Run the following once against a trusted, unmodified `gentle-pi` 5.4.0 installation. This is a local modification, not an official Shell release. Do not also load the standalone extension in that Shell profile.
 
 ```sh
+git clone --branch v0.3.0 --depth 1 https://github.com/BlazzzPlay/gentle-omniroute.git
+cd gentle-omniroute
 node shell/register.mjs "$HOME/.local/share/gshl/current"
 ```
 
@@ -24,8 +28,8 @@ Restart both apps. Choose OmniRoute under Providers in GPUI or use `/login omnir
 
 ## Connect
 
-1. Try the package in your GSH profile: `pi --agent-dir /path/to/profile --no-extensions --extension /path/to/gentle-omniroute`. To install it there, use `pi --agent-dir /path/to/profile install /path/to/gentle-omniroute`. Do not load the old loose extensions alongside it.
-2. In `/login`, choose **OmniRoute**, then **Local** (`http://localhost:20128/v1` on the Pi host) or **Custom URL**. Enter the API base, such as `https://router.example/v1`, not `/models`. HTTP is allowed only on loopback. If you start Pi with a different `OMNIROUTE_BASE_URL`, it also appears as **Configured** and keeps its own login scope.
+1. Open `/login` in Pi or Shell, or **Providers** in GPUI.
+2. Choose **OmniRoute**, then **Local** (`http://localhost:20128/v1` on the Pi host) or **Custom URL**. Enter the API base, such as `https://router.example/v1`, not `/models`. HTTP is allowed only on loopback. If you start Pi with a different `OMNIROUTE_BASE_URL`, it also appears as **Configured** and keeps its own login scope.
 3. Check the destination, paste the key in the masked field and press Enter. Esc cancels. Pi stores the selected URL with the key in your profile. Logging in again replaces the previous login in that scope. Never paste the key in chat; the selected router receives it.
 4. Open `/model`. One authenticated catalog request discovers both transports. To fetch immediately, run `/omni-models refresh`.
 

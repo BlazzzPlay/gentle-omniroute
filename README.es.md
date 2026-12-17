@@ -4,19 +4,23 @@
 
 # gentle-omniroute
 
-Un proveedor de Pi para los modelos Claude y Codex que anuncia tu OmniRoute. Funciona debajo de Gentle Shell; no reemplaza `anthropic`, no importa claves de otros proveedores y no selecciona un modelo por vos.
+Descubrí los modelos Claude y Codex que ofrece tu instancia de OmniRoute. Usá la extensión de Pi o la integración local para [Gentle Shell](https://github.com/Gentleman-Programming/gentle-shell) y [Gentle Shell GPUI](https://github.com/Gentleman-Programming/gentle-shell-gpui). Elegí una sola instalación por perfil.
 
-## Instalación
+## Pi independiente
 
 ```sh
 pi install git:github.com/BlazzzPlay/gentle-omniroute
 ```
 
+Para actualizar la extensión, ejecutá `pi update` y reiniciá Pi.
+
 ## Gentle Shell 5.4.0 y GPUI
 
-Desde esta copia del código, ejecutá el siguiente comando una sola vez sobre una instalación confiable y sin modificar de `gentle-pi` 5.4.0. Es un cambio local, no una versión oficial de Shell. No cargues también la extensión independiente en ese perfil de Shell.
+Ejecutá el siguiente comando una sola vez sobre una instalación confiable y sin modificar de `gentle-pi` 5.4.0. Es un cambio local, no una versión oficial de Shell. No cargues también la extensión independiente en ese perfil de Shell.
 
 ```sh
+git clone --branch v0.3.0 --depth 1 https://github.com/BlazzzPlay/gentle-omniroute.git
+cd gentle-omniroute
 node shell/register.mjs "$HOME/.local/share/gshl/current"
 ```
 
@@ -24,8 +28,8 @@ Reiniciá ambas aplicaciones. Elegí OmniRoute en Proveedores de GPUI o usá `/l
 
 ## Conectar
 
-1. Cargá el paquete en el perfil de Pi que usa GSH: `pi --agent-dir /ruta/al/perfil --no-extensions --extension /ruta/a/gentle-omniroute`. Para instalarlo en ese perfil, usá `pi --agent-dir /ruta/al/perfil install /ruta/a/gentle-omniroute`. Evitá cargar a la vez las extensiones sueltas anteriores.
-2. En `/login`, elegí **OmniRoute** y después **Local** (`http://localhost:20128/v1` en el equipo donde corre Pi) o **Custom URL**. Ingresá la base de la API, por ejemplo `https://router.ejemplo/v1`, sin `/models`. Solo se admite HTTP en loopback. Si iniciás Pi con otra `OMNIROUTE_BASE_URL`, también aparece como **Configured** y conserva su propio ámbito de credenciales.
+1. Abrí `/login` en Pi o Shell, o **Proveedores** en GPUI.
+2. Elegí **OmniRoute** y después **Local** (`http://localhost:20128/v1` en el equipo donde corre Pi) o **Custom URL**. Ingresá la base de la API, por ejemplo `https://router.ejemplo/v1`, sin `/models`. Solo se admite HTTP en loopback. Si iniciás Pi con otra `OMNIROUTE_BASE_URL`, también aparece como **Configured** y conserva su propio ámbito de credenciales.
 3. Verificá el destino, pegá la clave en el campo oculto y confirmá con Enter. Esc cancela. Pi guarda la URL junto con la clave en tu perfil. Volver a iniciar sesión reemplaza la credencial anterior de ese ámbito. No pegues la clave en el chat; el servidor elegido la recibe.
 4. Abrí `/model`. Cada consulta autenticada lee `/models` una sola vez para ambos transportes. Si necesitás actualizar inmediatamente, usá `/omni-models refresh`.
 

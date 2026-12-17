@@ -1,17 +1,27 @@
 {
   "name": "gentle-omniroute",
-  "version": "0.2.0",
-  "description": "Authenticated OmniRoute Claude and Codex model discovery for Pi and Gentle Shell",
+  "version": "0.3.0",
+  "description": "Discover Claude and Codex models through OmniRoute in Pi, with optional sign-in integration for Gentle Shell 5.4.0 and Gentle Shell GPUI.",
   "type": "module",
   "license": "MIT",
   "author": "BlazzzPlay",
   "keywords": [
     "pi-package",
     "gentle-shell-extension",
-    "omniroute"
+    "omniroute",
+    "pi-extension",
+    "pi-coding-agent",
+    "gentle-shell",
+    "gentle-shell-package",
+    "gentle-shell-gpui",
+    "gpui",
+    "claude",
+    "codex",
+    "model-discovery"
   ],
   "files": [
     "extensions/",
+    "shell/register.mjs",
     "assets/",
     "README.md",
     "README.es.md",
