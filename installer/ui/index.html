@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gentle OmniRoute</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icon.svg" width="52" height="52" alt="">
+      <h1>Gentle OmniRoute</h1>
+      <select id="language" aria-label="Language / Idioma">
+        <option lang="en" value="en">English</option>
+        <option lang="es" value="es">Español</option>
+      </select>
+    </header>
+    <section aria-labelledby="heading">
+      <h2 id="heading"></h2>
+      <div id="targets" aria-live="polite"></div>
+      <p role="status" id="message"></p>
+    </section>
+    <footer>
+      <p id="login"></p>
+      <button id="recheck" disabled></button>
+      <button id="install" disabled></button>
+    </footer>
+  </main>
+  <template id="row">
+    <label>
+      <input type="checkbox">
+      <strong></strong>
+      <span></span>
+      <code dir="ltr"></code>
+      <small></small>
+    </label>
+  </template>
+</body>
+</html>
