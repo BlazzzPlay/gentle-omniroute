@@ -1,4 +1,4 @@
-const names = { pi: 'Pi', shell: 'Gentle Shell', gpui: 'Gentle GPUI' };
+const names = { pi: 'Pi', shell: 'Gentle Shell', gpui: 'Gentle Shell GPUI' };
 const copy = {
   en: {
     heading: 'Where do you want to install OmniRoute?',
@@ -6,10 +6,11 @@ const copy = {
     install: 'Install', recheck: 'Check again',
     ready: 'Ready', installed: 'Installed', missing: 'Not found',
     managed: 'Externally managed', unsupported: 'Not supported', conflict: 'Conflict',
+    managedHelp: 'This installer cannot change managed Shell installations.',
     gpui: 'Registers OmniRoute in the native catalog for both GPUI and Gentle Shell.',
     checking: 'Looking for apps…', error: 'Could not check apps. Try again.',
     empty: 'No apps found.', installing: 'Installing…', failed: 'Install failed',
-    stale: 'Check again', done: 'Check again to refresh app status.'
+    done: 'Check again to refresh app status.'
   },
   es: {
     heading: '¿Dónde quieres instalar OmniRoute?',
@@ -17,10 +18,11 @@ const copy = {
     install: 'Instalar', recheck: 'Volver a buscar',
     ready: 'Disponible', installed: 'Ya instalado', missing: 'No se encontró',
     managed: 'Gestión externa', unsupported: 'No compatible', conflict: 'Conflicto',
+    managedHelp: 'Este instalador no puede modificar instalaciones administradas de Shell.',
     gpui: 'Registra OmniRoute en el catálogo nativo para GPUI y Gentle Shell a la vez.',
     checking: 'Buscando aplicaciones…', error: 'No se pudieron detectar las aplicaciones. Inténtalo de nuevo.',
     empty: 'No se encontraron aplicaciones.', installing: 'Instalando…', failed: 'Error al instalar',
-    stale: 'Volver a buscar', done: 'Vuelve a buscar para actualizar el estado de las aplicaciones.'
+    done: 'Vuelve a buscar para actualizar el estado de las aplicaciones.'
   }
 };
 
@@ -55,18 +57,13 @@ function render() {
     const row = document.querySelector('#row').content.firstElementChild.cloneNode(true);
     app.box = row.querySelector('input');
     row.dataset.state = app.state;
-    row.querySelector('strong').textContent = names[app.id];
+    row.querySelector('strong').textContent = app.id === 'gpui' && !apps.some(a => a.id === 'shell') ? 'Gentle Shell + GPUI' : names[app.id];
     row.querySelector('span').textContent = t[app.state];
     row.querySelector('code').textContent = app.path;
     if (app.id === 'gpui' && app.state === 'ready') row.querySelector('small').textContent = t.gpui;
+    if (app.id === 'shell' && app.state === 'managed') row.querySelector('small').textContent = t.managedHelp;
     app.box.onchange = () => {
       app.selected = app.box.checked;
-      // GPUI and Shell write the same catalog entry.
-      if (app.selected && app.id !== 'pi') {
-        for (const other of apps) {
-          if (other !== app && other.id !== 'pi') other.selected = false;
-        }
-      }
       updateControls();
     };
     targets.append(row);
@@ -101,13 +98,7 @@ install.onclick = async () => {
       app.state = 'failed';
     }
     app.selected = false;
-    if (app.id !== 'pi') {
-      for (const other of apps) {
-        if (other.id !== 'pi' && other.state === 'ready') {
-          other.state = app.id === 'gpui' && app.state === 'installed' ? 'installed' : 'stale';
-        }
-      }
-    }
+
   }
   phase = 'done';
   render();

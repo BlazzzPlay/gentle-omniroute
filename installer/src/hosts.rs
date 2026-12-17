@@ -3,7 +3,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct Target {
     pub id: String,
     pub path: String,

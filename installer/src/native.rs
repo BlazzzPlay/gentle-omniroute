@@ -70,7 +70,7 @@ fn status(root: &Path) -> &'static str {
     }
 }
 
-pub fn describe(home: &Path, targets: &mut [Target]) {
+pub fn describe(home: &Path, targets: &mut Vec<Target>) {
     if cfg!(windows) {
         return;
     }
@@ -94,13 +94,17 @@ pub fn describe(home: &Path, targets: &mut [Target]) {
         return;
     }
     let state = status(&root);
-    if state == "installed" || state == "conflict" {
+    if state == "conflict" {
         shell.state = state.into();
         shell.path = root.display().to_string();
     }
     if let Some(gui) = targets.iter_mut().find(|t| t.id == "gpui") {
         gui.state = state.into();
         gui.path = root.display().to_string();
+    }
+    // A separate agent copy would register the provider twice and block GPUI.
+    if matches!(state, "ready" | "installed") {
+        targets.retain(|t| t.id != "shell");
     }
 }
 
@@ -174,7 +178,7 @@ mod tests {
             r#"{"name":"gentle-pi","version":"5.4.0"}"#,
         )
         .unwrap();
-        let mut targets = [
+        let mut targets = vec![
             Target {
                 id: "shell".into(),
                 path: base
@@ -205,8 +209,15 @@ mod tests {
         ] {
             fs::write(root.join(name), content).unwrap();
         }
+        let mut fresh = targets.clone();
         describe(home.path(), &mut targets);
-        assert_eq!(targets[1].state, "ready");
+        assert_eq!(
+            targets.len(),
+            1,
+            "offering standalone Shell would hide GPUI after installation"
+        );
+        assert_eq!(targets[0].id, "gpui");
+        assert_eq!(targets[0].state, "ready");
         register(&root).unwrap();
         assert!(root.join("extensions/omniroute-provider.ts").is_file());
         assert!(root.join("lib/gentle-omniroute/omniroute.js").is_file());
@@ -215,9 +226,9 @@ mod tests {
                 .unwrap()
                 .contains("createOmniRoute().provider")
         );
-        describe(home.path(), &mut targets);
-        assert_eq!(targets[1].state, "installed");
-        assert_eq!(targets[0].state, "installed");
+        describe(home.path(), &mut fresh);
+        assert_eq!(fresh.len(), 1);
+        assert_eq!(fresh[0].state, "installed");
         assert!(register(&root).is_err());
     }
 }
