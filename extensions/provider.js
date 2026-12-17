@@ -73,21 +73,29 @@ export function makeProvider({url, provider:id}, {native, transport, getUI, read
   }
   const apiKey = {
     name:'OmniRoute API key',
-    async login({signal}) {
-      const ui = getUI(); if (!ui) throw Error('Interactive Pi session required');
+    async login({signal, prompt}) {
+      const ui = getUI?.(); if (!ui && !prompt) throw Error('Interactive Pi session required');
       signal.throwIfAborted();
       const local = connection().url;
       const choices = [`Local (${local})`, 'Custom URL'];
       if (url !== local) choices.push(`Configured (${url})`);
-      const choice = await ui.select('OmniRoute connection', choices, {signal});
-      if (!choice) throw Error('Login cancelled');
+      const choice = ui
+        ? await ui.select('OmniRoute connection', choices, {signal})
+        : await prompt({type:'select', message:'OmniRoute connection', signal,
+            options:choices.map(label=>({id:label,label}))});
+      if (!choices.includes(choice)) throw Error('Login cancelled');
       let selected = choice === choices[0] ? local : url;
       if (choice === 'Custom URL') {
-        const input = await ui.input('OmniRoute API base URL', 'https://router.example/v1', {signal});
+        const input = ui
+          ? await ui.input('OmniRoute API base URL', 'https://router.example/v1', {signal})
+          : await prompt({type:'text',message:'OmniRoute API base URL',signal});
         if (!input?.trim()) throw Error('Login cancelled');
         selected = connection(input.trim()).url;
       }
-      const key = await maskedKey(ui,selected,signal);
+      signal.throwIfAborted();
+      const key = ui ? await maskedKey(ui,selected,signal)
+        : (await prompt({type:'secret',message:`OmniRoute API key for ${selected}`,signal}))?.trim();
+      signal.throwIfAborted();
       if (!key) throw Error('Login cancelled');
       return {type:'api_key', key, env:{OMNI_CATALOG_SCOPE:randomUUID(),OMNI_LOGIN_URL:selected}};
     },

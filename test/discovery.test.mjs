@@ -122,3 +122,18 @@ for(const reason of ['empty',401,403]) test(`${reason} clears the prior catalog,
   assert.equal(h.status(), reason === 'empty' ? 'OmniRoute: 0 models (live).' : 'OmniRoute: 0 models (access denied; check your API key with /login).');
   await h.refresh(a,false); assert.deepEqual(h.ids(),[]);
 });
+
+test('desktop login uses native prompts without a terminal UI', async()=>{
+  const {provider}=makeProvider(connection(),{native:{}});
+  const signal=new AbortController().signal;
+  const replies=['Custom URL','https://router.example/v1','fixture-only-key'];
+  const prompts=[];
+  const credential=await provider.auth.apiKey.login({signal,prompt:async p=>{
+    prompts.push(p); return replies.shift();
+  }});
+  assert.deepEqual(prompts.map(p=>p.type),['select','text','secret']);
+  assert.deepEqual(prompts[0].options.map(o=>o.id),['Local (http://localhost:20128/v1)','Custom URL']);
+  assert.equal(prompts[2].message,'OmniRoute API key for https://router.example/v1');
+  assert.equal(credential.env.OMNI_LOGIN_URL,'https://router.example/v1');
+  assert.equal(credential.key,'fixture-only-key');
+});
