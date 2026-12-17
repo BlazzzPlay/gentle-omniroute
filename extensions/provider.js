@@ -1,4 +1,5 @@
 import {createHmac, randomUUID} from 'node:crypto';
+import {connection} from './connection.js';
 import {catalog, sessionOptions} from './catalog.js';
 
 // Pi's login dialog currently renders text and secret prompts identically.
@@ -55,49 +56,67 @@ export function makeProvider({url, provider:id}, {native, transport, getUI, read
   let models = [], status = 'not refreshed';
   const unsaved = new Map();
   const parse = payload => catalog(payload, native.claude, native.codex);
-  function route(model) {
+  const destination = credential => connection(credential.env?.OMNI_LOGIN_URL ?? url).url;
+  function route(model, activeUrl) {
     const claude = model.api === 'anthropic-messages';
-    return {...model, provider:id, baseUrl:claude ? url.replace(/\/v1$/, '') : url};
+    return {...model, provider:id, baseUrl:claude ? activeUrl.replace(/\/v1$/, '') : activeUrl};
   }
   function stream(method, model, context, options = {}) {
+    const target = route(model, destination(options));
+    if (model.baseUrl !== target.baseUrl) {
+      throw Error('OmniRoute login changed. Refresh the model catalog.');
+    }
     const send = options.fetch ?? fetch;
     const guarded = {...options, fetch:(input, init)=>send(input,{...init,redirect:'error'})};
-    return transport(model.api)[method](route(model),context,
+    return transport(model.api)[method](target,context,
       model.api === 'openai-responses' ? sessionOptions(guarded) : guarded);
   }
   const apiKey = {
     name:'OmniRoute API key',
     async login({signal}) {
       const ui = getUI(); if (!ui) throw Error('Interactive Pi session required');
-      const key = await maskedKey(ui,url,signal);
+      signal.throwIfAborted();
+      const local = connection().url;
+      const choices = [`Local (${local})`, 'Custom URL'];
+      if (url !== local) choices.push(`Configured (${url})`);
+      const choice = await ui.select('OmniRoute connection', choices, {signal});
+      if (!choice) throw Error('Login cancelled');
+      let selected = choice === choices[0] ? local : url;
+      if (choice === 'Custom URL') {
+        const input = await ui.input('OmniRoute API base URL', 'https://router.example/v1', {signal});
+        if (!input?.trim()) throw Error('Login cancelled');
+        selected = connection(input.trim()).url;
+      }
+      const key = await maskedKey(ui,selected,signal);
       if (!key) throw Error('Login cancelled');
-      return {type:'api_key', key, env:{OMNI_CATALOG_SCOPE:randomUUID()}};
+      return {type:'api_key', key, env:{OMNI_CATALOG_SCOPE:randomUUID(),OMNI_LOGIN_URL:selected}};
     },
     async resolve({credential}) {
-      return credential?.key ? {auth:{apiKey:credential.key},env:{OMNI_CATALOG_SCOPE:credential.env?.OMNI_CATALOG_SCOPE},source:'OmniRoute login'} : undefined;
+      return credential?.key ? {auth:{apiKey:credential.key},env:{OMNI_CATALOG_SCOPE:credential.env?.OMNI_CATALOG_SCOPE,OMNI_LOGIN_URL:destination(credential)},source:'OmniRoute login'} : undefined;
     },
   };
   return {provider:{id, name:'OmniRoute', baseUrl:url, auth:{apiKey}, getModels:()=>models,
     async refreshModels({credential,allowNetwork,signal,publish}) {
+      const endpoint = credential?.key ? destination(credential) : url;
       const scope = credential?.env?.OMNI_CATALOG_SCOPE;
       const cacheable = typeof scope === 'string' && /^[a-f0-9-]{36}$/.test(scope);
       let next = [], state = 'login required', cache, cacheId;
       if (credential?.type === 'api_key' && credential.key) {
         state = 'unavailable';
         if (cacheable) {
-          cacheId = createHmac('sha256',credential.key).update(`${id}:${scope}`).digest('hex');
+          cacheId = createHmac('sha256',credential.key).update(`${connection(endpoint).provider}:${scope}`).digest('hex');
           try { const cached = unsaved.get(cacheId) ?? read(cacheId); if (cached) { next = parse({data:cached.catalog}).models; state = 'cached'; } } catch {}
         }
         if (allowNetwork) {
           try {
-            const {payload, denied} = await fetchRows(url,credential.key,AbortSignal.any([signal,AbortSignal.timeout(4000)]),request);
+            const {payload, denied} = await fetchRows(endpoint,credential.key,AbortSignal.any([signal,AbortSignal.timeout(4000)]),request);
             const parsed = parse(payload); next = parsed.models; state = denied ? 'access denied; check your API key with /login' : 'live'; cache = {catalog:parsed.catalog};
           } catch { signal.throwIfAborted(); }
         }
       }
       signal.throwIfAborted();
       await publish({update:()=>{
-        models = next.map(route); status = state;
+        models = next.map(model=>route(model,endpoint)); status = state;
         if (cache && cacheId) {
           try { save(cacheId,cache); unsaved.delete(cacheId); }
           catch { unsaved.set(cacheId,cache); status = `${state}; cache write failed`; }

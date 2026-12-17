@@ -3,16 +3,22 @@ import {test} from 'node:test';
 import {makeProvider} from '../extensions/provider.js';
 import {connection} from '../extensions/connection.js';
 
-function fixture() {
+function fixture(endpoint = connection()) {
   let writeFailure = false;
   const cache = new Map(), calls = [], screens = [], transports = [];
   let rows=[], offline=false, httpStatus=200, input='fixture-only-key';
-  const ui={custom:factory=>new Promise(resolve=>{
+  let choice=0, address;
+  const prompts=[];
+  const ui={
+    select:async(_,options)=>{prompts.push(options); return options[choice];},
+    input:async()=>{prompts.push('url'); return address;},
+    custom:factory=>new Promise(resolve=>{
+    prompts.push('key');
     const dialog=factory({requestRender(){}},null,null,resolve);
     dialog.handleInput(`\x1b[200~${input}\x1b[201~`); screens.push(dialog.render(100));
     dialog.handleInput(input?'\r':'\x1b'); dialog.dispose();
   })};
-  const omni=makeProvider(connection(), {native:{claude:[],codex:[]},getUI:()=>ui,
+  const omni=makeProvider(endpoint, {native:{claude:[],codex:[]},getUI:()=>ui,
     read:k=>cache.get(k),save:(k,v)=>{if(writeFailure)throw Error('unwritable'); cache.set(k,v);},
     transport:api=>({streamSimple:(...args)=>transports.push([api,...args])}),
     request:async(url,opts)=>{calls.push({url,...opts}); if(offline) throw Error('offline');
@@ -20,14 +26,48 @@ function fixture() {
   });
   const provider=omni.provider, signal=new AbortController().signal;
   return {provider,calls,screens,cache,transports,status:omni.status,
-    login:key=>{input=key; return provider.auth.apiKey.login({signal});},
+    prompts, login:(key,index=0,url)=>{input=key; choice=index; address=url; return provider.auth.apiKey.login({signal});},
     rows:r=>{rows=r;}, offline:()=>{offline=true;}, denied:code=>{httpStatus=code;},
     refresh:(credential,allowNetwork=true)=>provider.refreshModels({credential,allowNetwork,signal,publish:async p=>{p.update();return true;}}),
     ids:()=>provider.getModels().map(m=>m.id), failWrites:()=>{writeFailure=true;},
   };
 }
 
+test('custom login restores the endpoint for discovery and both transports after restart',async()=>{
+  const h=fixture(), url='https://router.example/proxy/v1';
+  const credential=await h.login('fixture-only-key',1,url+'/');
+  assert.deepEqual(h.prompts,[['Local (http://localhost:20128/v1)','Custom URL'],'url','key']);
+  assert.equal(h.screens[0][0],`OmniRoute: ${url}`);
+  const restarted=fixture();
+  const {auth,env}=await restarted.provider.auth.apiKey.resolve({credential});
+  restarted.rows([{id:'cc/claude-x'},{id:'codex/x'}]);
+  await restarted.refresh({type:'api_key',key:auth.apiKey,env});
+  assert.deepEqual(restarted.calls.map(c=>c.url),[url+'/models']);
+  const models=restarted.provider.getModels();
+  for(const model of models) restarted.provider.streamSimple(model,{},{...auth,env});
+  assert.deepEqual(restarted.transports.map(([,m])=>m.baseUrl),['https://router.example/proxy',url]);
+  const local=await restarted.login('different-key');
+  await restarted.refresh(local);
+  assert.throws(()=>restarted.provider.streamSimple(models[0],{},{apiKey:local.key,env:local.env}),/login changed/);
+  assert.equal(restarted.transports.length,2);
+});
+
+test('cancelled or insecure destinations never open the key prompt',async()=>{
+  const h=fixture();
+  await assert.rejects(h.login('unused',-1),/cancelled/);
+  await assert.rejects(h.login('unused',1),/cancelled/);
+  await assert.rejects(h.login('unused',1,'http://router.example/v1'),/HTTPS/);
+  assert.deepEqual(h.screens,[]); assert.deepEqual(h.calls,[]);
+});
+
+test('legacy credentials retain the configured endpoint',async()=>{
+  const h=fixture(connection('https://configured.example/v1'));
+  await h.refresh({type:'api_key',key:'fixture-only-key'});
+  assert.equal(h.calls[0].url,'https://configured.example/v1/models');
+});
+
 test('native login masks pasted keys, supports cancellation and keeps independent cache scopes', async()=>{
+
   const h=fixture(), credential=await h.login('fixture-only-key');
   assert.equal(credential.key,'fixture-only-key'); assert.ok(!JSON.stringify(h.screens).includes(credential.key));
   assert.deepEqual((await h.provider.auth.apiKey.resolve({credential})).auth,{apiKey:credential.key});

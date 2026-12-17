@@ -15,9 +15,9 @@ pi install git:github.com/BlazzzPlay/gentle-omniroute
 ## Conectar
 
 1. Cargá el paquete en el perfil de Pi que usa GSH: `pi --agent-dir /ruta/al/perfil --no-extensions --extension /ruta/a/gentle-omniroute`. Para instalarlo en ese perfil, usá `pi --agent-dir /ruta/al/perfil install /ruta/a/gentle-omniroute`. Evitá cargar a la vez las extensiones sueltas anteriores.
-2. El endpoint predeterminado es `http://localhost:20128/v1`, visto desde el proceso de Pi. Para otro router, definí `OMNIROUTE_BASE_URL=https://router.ejemplo/v1` al iniciar Pi/GSH. Usá la base de la API, no `/models`. Solo se admite HTTP en loopback; para servidores remotos usá HTTPS.
-3. En el modo interactivo elegí **OmniRoute** en `/login`. Verificá la URL que aparece, pegá la clave en la entrada oculta y confirmá con Enter (Esc cancela). Pi la guarda en el almacén de credenciales del perfil. No la pegues en el chat. La clave identifica tu cuenta ante el servidor: oculta no significa anónima.
-4. Abrí `/model`. Cada consulta autenticada lee `/models` una sola vez para ambos transportes. Si necesitás actualizar inmediatamente, usá `/omni-models refresh`. Cambiar de endpoint selecciona otro ámbito de credenciales; iniciá sesión para el nuevo servidor.
+2. En `/login`, elegí **OmniRoute** y después **Local** (`http://localhost:20128/v1` en el equipo donde corre Pi) o **Custom URL**. Ingresá la base de la API, por ejemplo `https://router.ejemplo/v1`, sin `/models`. Solo se admite HTTP en loopback. Si iniciás Pi con otra `OMNIROUTE_BASE_URL`, también aparece como **Configured** y conserva su propio ámbito de credenciales.
+3. Verificá el destino, pegá la clave en el campo oculto y confirmá con Enter. Esc cancela. Pi guarda la URL junto con la clave en tu perfil. Volver a iniciar sesión reemplaza la credencial anterior de ese ámbito. No pegues la clave en el chat; el servidor elegido la recibe.
+4. Abrí `/model`. Cada consulta autenticada lee `/models` una sola vez para ambos transportes. Si necesitás actualizar inmediatamente, usá `/omni-models refresh`.
 
 `/omni-models status` muestra el total y el origen del catálogo. `/omni-claude` y `/omni-codex` son alias del mismo comando. Solo se registran IDs compatibles `cc/claude-*` y `codex/*` anunciados, sin precargas. Los alias de esfuerzo de Codex se omiten si está disponible su modelo base.
 

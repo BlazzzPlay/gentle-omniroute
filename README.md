@@ -15,8 +15,8 @@ pi install git:github.com/BlazzzPlay/gentle-omniroute
 ## Connect
 
 1. Try the package in your GSH profile: `pi --agent-dir /path/to/profile --no-extensions --extension /path/to/gentle-omniroute`. To install it there, use `pi --agent-dir /path/to/profile install /path/to/gentle-omniroute`. Do not load the old loose extensions alongside it.
-2. The default API base is `http://localhost:20128/v1`, relative to the Pi process. For another router, set `OMNIROUTE_BASE_URL=https://router.example/v1` before starting Pi/GSH. Specify the API base, not `/models`; remote endpoints require HTTPS. HTTP is accepted on loopback only.
-3. In interactive Pi, choose **OmniRoute** in `/login`. Check the displayed destination, paste the key in the masked field, then press Enter (Esc cancels). Pi saves it in the selected profile’s native credential store. Do not paste it in chat. Masking is not anonymity: the router receives the credential. A different endpoint uses a different login scope.
+2. In `/login`, choose **OmniRoute**, then **Local** (`http://localhost:20128/v1` on the Pi host) or **Custom URL**. Enter the API base, such as `https://router.example/v1`, not `/models`. HTTP is allowed only on loopback. If you start Pi with a different `OMNIROUTE_BASE_URL`, it also appears as **Configured** and keeps its own login scope.
+3. Check the destination, paste the key in the masked field and press Enter. Esc cancels. Pi stores the selected URL with the key in your profile. Logging in again replaces the previous login in that scope. Never paste the key in chat; the selected router receives it.
 4. Open `/model`. One authenticated catalog request discovers both transports. To fetch immediately, run `/omni-models refresh`.
 
 `/omni-models status` reports the count and source; `/omni-claude` and `/omni-codex` are aliases. Only advertised `cc/claude-*` and `codex/*` IDs are registered. No models are preloaded. Codex effort aliases are hidden when their base is advertised.
