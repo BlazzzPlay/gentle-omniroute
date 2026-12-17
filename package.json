@@ -1,6 +1,6 @@
 {
   "name": "gentle-omniroute",
-  "version": "0.3.0",
+  "version": "0.4.0-rc.1",
   "description": "Discover Claude and Codex models through OmniRoute in Pi, with optional sign-in integration for Gentle Shell 5.4.0 and Gentle Shell GPUI.",
   "type": "module",
   "license": "MIT",
