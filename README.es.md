@@ -6,6 +6,16 @@
 
 Descubrí los modelos Claude y Codex que ofrece tu instancia de OmniRoute. Usá la extensión de Pi o la integración local para [Gentle Shell](https://github.com/Gentleman-Programming/gentle-shell) y [Gentle Shell GPUI](https://github.com/Gentleman-Programming/gentle-shell-gpui). Elegí una sola instalación por perfil.
 
+## Instalador gráfico (versión preliminar)
+
+Abrí **Gentle OmniRoute**, revisá la ruta de cada perfil, elegí las aplicaciones y hacé clic en **Instalar**. Reinicialas e iniciá sesión en OmniRoute desde la aplicación correspondiente. El instalador nunca pide tu clave. No instales una segunda copia sobre un paquete de Git.
+
+- **Pi** y **Gentle Shell** independiente: el instalador busca perfiles existentes, no programas en ejecución. Si falta el perfil, abrí la aplicación una vez. Instalar solo Shell no agrega el inicio de sesión en GPUI.
+- **Gentle Shell + GPUI**: la opción conjunta registra ambas aplicaciones en una instalación de usuario compatible de `gentle-pi` 5.4.0 sin modificar en `~/.local/share/gshl/current`. Modifica el catálogo nativo de esa versión. Las actualizaciones pueden reemplazarlo.
+- **Instalaciones administradas de Windows**: el instalador no las modifica. El registro de GPUI en Windows no es compatible. No uses el instalador manual sobre la instalación administrada.
+
+Esta versión preliminar se probó en Linux. El flujo de compilación genera paquetes de prueba, no una versión pública firmada. Consultá la [guía de desarrollo](installer/README.md).
+
 ## Pi independiente
 
 ```sh

@@ -6,6 +6,16 @@
 
 Discover the Claude and Codex models advertised by your OmniRoute instance. Use the Pi extension or the local integration for [Gentle Shell](https://github.com/Gentleman-Programming/gentle-shell) and [Gentle Shell GPUI](https://github.com/Gentleman-Programming/gentle-shell-gpui). Choose one installation per profile.
 
+## Desktop installer (preview)
+
+Open the **Gentle OmniRoute** desktop app, check the destination shown for each profile, select the apps you want and click **Install**. Restart the selected apps and sign in to OmniRoute there. The installer never asks for your key. Do not install a second copy over a Git package.
+
+- **Pi** and standalone **Gentle Shell**: the installer looks for existing agent profiles, not running programs. Start the host once if its profile is missing. A Shell-only installation does not add GPUI sign-in.
+- **Gentle Shell + GPUI**: the combined option registers both hosts on a matching, pristine `gentle-pi` 5.4.0 user release under `~/.local/share/gshl/current`. This modifies that release’s native catalog. Updates may replace it.
+- **Managed Windows installations**: the installer does not modify these installations. GPUI registration on Windows is not supported. Do not point the manual registrar at the managed installation.
+
+This preview has been exercised on Linux. The desktop workflow builds test artifacts, not a signed public release. See [installer development](installer/README.md).
+
 ## Standalone Pi
 
 ```sh
