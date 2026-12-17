@@ -12,6 +12,16 @@ A native Pi provider for Claude and Codex models advertised by your OmniRoute in
 pi install git:github.com/BlazzzPlay/gentle-omniroute
 ```
 
+## Gentle Shell 5.4.0 and GPUI
+
+From this source checkout, run the following once against a trusted, unmodified `gentle-pi` 5.4.0 installation. This is a local modification, not an official Shell release. Do not also load the standalone extension in that Shell profile.
+
+```sh
+node shell/register.mjs "$HOME/.local/share/gshl/current"
+```
+
+Restart both apps. Choose OmniRoute under Providers in GPUI or use `/login omniroute` in Shell. Choose Local or Custom URL, then enter the key. Both apps must use the same Shell installation and agent profile to share the login. The installer adds the extension and regenerates the native provider catalog used by GPUI. Reinstalling a clean Shell release removes the modification; updates may replace it. Do not run this installer against a different version.
+
 ## Connect
 
 1. Try the package in your GSH profile: `pi --agent-dir /path/to/profile --no-extensions --extension /path/to/gentle-omniroute`. To install it there, use `pi --agent-dir /path/to/profile install /path/to/gentle-omniroute`. Do not load the old loose extensions alongside it.

@@ -12,6 +12,16 @@ Un proveedor de Pi para los modelos Claude y Codex que anuncia tu OmniRoute. Fun
 pi install git:github.com/BlazzzPlay/gentle-omniroute
 ```
 
+## Gentle Shell 5.4.0 y GPUI
+
+Desde esta copia del código, ejecutá el siguiente comando una sola vez sobre una instalación confiable y sin modificar de `gentle-pi` 5.4.0. Es un cambio local, no una versión oficial de Shell. No cargues también la extensión independiente en ese perfil de Shell.
+
+```sh
+node shell/register.mjs "$HOME/.local/share/gshl/current"
+```
+
+Reiniciá ambas aplicaciones. Elegí OmniRoute en Proveedores de GPUI o usá `/login omniroute` en Shell. Elegí Local o Custom URL y después ingresá la clave. Para compartir el inicio de sesión, ambas aplicaciones deben usar la misma instalación de Shell y el mismo perfil. El instalador agrega la extensión y regenera el catálogo nativo de GPUI. Reinstalar una versión limpia de Shell elimina el cambio y las actualizaciones pueden reemplazarlo. No uses este instalador en otra versión.
+
 ## Conectar
 
 1. Cargá el paquete en el perfil de Pi que usa GSH: `pi --agent-dir /ruta/al/perfil --no-extensions --extension /ruta/a/gentle-omniroute`. Para instalarlo en ese perfil, usá `pi --agent-dir /ruta/al/perfil install /ruta/a/gentle-omniroute`. Evitá cargar a la vez las extensiones sueltas anteriores.
