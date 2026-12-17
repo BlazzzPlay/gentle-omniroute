@@ -1,0 +1,19 @@
+[package]
+name = "gentle-omniroute-installer"
+version = "0.4.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+tempfile = "3"
+
+[profile.dev]
+debug = 0

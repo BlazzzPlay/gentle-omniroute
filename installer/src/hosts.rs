@@ -14,7 +14,7 @@ struct Homes {
     pi: Option<PathBuf>,
     local: Option<PathBuf>,
 }
-const FILES: &[(&str, &[u8])] = &[
+pub(crate) const FILES: &[(&str, &[u8])] = &[
     ("index.js", b"export {default} from './omniroute.js';\n"),
     (
         "omniroute.js",
@@ -152,7 +152,7 @@ fn stage(ext: &Path, dest: &Path) -> std::io::Result<()> {
 }
 // Standard Unix rename can replace an existing empty directory.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
-fn publish(from: &Path, to: &Path) -> std::io::Result<()> {
+pub(crate) fn publish(from: &Path, to: &Path) -> std::io::Result<()> {
     use std::{
         ffi::{c_char, CString},
         os::unix::ffi::OsStrExt,
@@ -188,7 +188,7 @@ fn publish(from: &Path, to: &Path) -> std::io::Result<()> {
     }
 }
 #[cfg(windows)]
-fn publish(from: &Path, to: &Path) -> std::io::Result<()> {
+pub(crate) fn publish(from: &Path, to: &Path) -> std::io::Result<()> {
     fs::rename(from, to)
 }
 #[cfg(test)]
