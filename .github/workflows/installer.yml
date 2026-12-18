@@ -45,6 +45,6 @@ jobs:
           name: Gentle-OmniRoute-${{ matrix.target }}
           if-no-files-found: error
           path: |
-            installer/target/${{ matrix.target }}/release/bundle/**/*.AppImage
+            installer/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
             installer/target/${{ matrix.target }}/release/bundle/**/*.dmg
             installer/target/${{ matrix.target }}/release/bundle/nsis/*.exe
