@@ -48,7 +48,7 @@ span { font-weight: 600; }
 code, small { grid-column: 2 / -1; overflow-wrap: anywhere; }
 code { font-size: .83rem; }
 small:empty, code:empty { display: none; }
-#message:not(:empty) { margin-top: 12px; }
+#configure, #message:not(:empty) { margin-top: 12px; }
 footer { margin-top: auto; border-top: 1px solid #403951; padding-top: 18px; }
 footer p { flex: 1 1 190px; }
 button, select {
