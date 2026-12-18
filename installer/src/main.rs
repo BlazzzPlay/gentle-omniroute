@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod hosts;
 mod native;
+#[cfg(any(windows, test))]
+mod windows;
 
 #[tauri::command]
 fn detect() -> Vec<hosts::Target> {
@@ -25,9 +27,20 @@ fn install(id: String) -> Result<(), String> {
     }
 }
 
+#[tauri::command]
+fn configure(id: String) -> Result<(), String> {
+    #[cfg(windows)]
+    return hosts::configure(&id);
+    #[cfg(not(windows))]
+    {
+        let _ = id;
+        Err("unsupported".into())
+    }
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![detect, install])
+        .invoke_handler(tauri::generate_handler![detect, install, configure])
         .run(tauri::generate_context!())
         .expect("desktop runtime failed");
 }

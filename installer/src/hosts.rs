@@ -10,6 +10,7 @@ pub struct Target {
     pub state: String,
 }
 struct Homes {
+    windows: bool,
     home: PathBuf,
     pi: Option<PathBuf>,
     local: Option<PathBuf>,
@@ -80,6 +81,7 @@ fn profile(id: &str, agent: &Path) -> Target {
 impl Homes {
     fn current() -> Self {
         Self {
+            windows: cfg!(windows),
             home: dirs::home_dir().unwrap_or_default(),
             pi: std::env::var_os("PI_CODING_AGENT_DIR").map(PathBuf::from),
             local: std::env::var_os("LOCALAPPDATA").map(PathBuf::from),
@@ -105,11 +107,24 @@ impl Homes {
         let a = self.home.join(".gentle-shell/agent");
         let b = self.home.join(".local/share/gshl/agent");
         let shell = match (present(&a), present(&b)) {
+            (true, false) if self.windows => return vec![pi, profile("shared", &a)],
             (true, true) => target("shell", Path::new(""), "conflict"),
             (_, true) => profile("shell", &b),
             _ => profile("shell", &a),
         };
         vec![pi, shell, target("gpui", Path::new(""), "unsupported")]
+    }
+    #[cfg(any(windows, test))]
+    fn configuration_agent(&self, id: &str) -> Result<PathBuf, String> {
+        if id != "shared"
+            || !self
+                .targets()
+                .iter()
+                .any(|t| t.id == id && t.state == "installed")
+        {
+            return Err("not installed".into());
+        }
+        Ok(self.home.join(".gentle-shell/agent"))
     }
     fn install(&self, id: &str) -> Result<(), String> {
         let t = self
@@ -130,6 +145,12 @@ impl Homes {
         }
         stage(ext, dest).map_err(|e| e.to_string())
     }
+}
+#[cfg(windows)]
+pub fn configure(id: &str) -> Result<(), String> {
+    let homes = Homes::current();
+    let agent = homes.configuration_agent(id)?;
+    crate::windows::launch(&homes.home, &agent)
 }
 pub fn detect() -> Vec<Target> {
     Homes::current().targets()
@@ -200,11 +221,45 @@ mod tests {
         (
             tmp,
             Homes {
+                windows: false,
                 home,
                 pi: None,
                 local: None,
             },
         )
+    }
+    #[test]
+    fn windows_shared() {
+        let (_tmp, mut h) = fixture();
+        h.windows = true;
+        assert!(h.install("shared").is_err());
+        let agent = h.home.join(".gentle-shell/agent");
+        fs::create_dir_all(&agent).unwrap();
+        let rows = h.targets();
+        assert_eq!(
+            rows.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(),
+            ["pi", "shared"]
+        );
+        assert!(h.install("shell").is_err());
+        assert!(h.configuration_agent("shared").is_err());
+        h.install("shared").unwrap();
+        assert_eq!(h.configuration_agent("shared").unwrap(), agent);
+        for id in ["pi", "shell", "gpui", "../shared"] {
+            assert!(h.configuration_agent(id).is_err());
+        }
+        fs::write(
+            agent.join("extensions/gentle-omniroute/cache.js"),
+            "modified",
+        )
+        .unwrap();
+        assert!(h.configuration_agent("shared").is_err());
+        fs::create_dir_all(h.home.join(".local/share/gshl/agent")).unwrap();
+        assert_eq!(h.targets()[1].id, "shell");
+        assert_eq!(h.targets()[1].state, "conflict");
+        h.local = Some(h.home.clone());
+        fs::create_dir_all(h.home.join("gentle-shell/install")).unwrap();
+        assert_eq!(h.targets()[1].state, "managed");
+        assert!(h.install("shared").is_err());
     }
     #[test]
     fn pi_override_and_preservation() {
