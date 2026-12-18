@@ -1,7 +1,7 @@
 {
   "name": "gentle-omniroute",
-  "version": "0.4.0-rc.4",
-  "description": "Discover Claude and Codex models through OmniRoute in Pi, with optional sign-in integration for Gentle Shell 5.4.0 and Gentle Shell GPUI.",
+  "version": "0.4.0",
+  "description": "Discover Claude and Codex models through OmniRoute in Pi and Gentle Shell, with a desktop installer and shared-profile sign-in for Gentle Shell GPUI on Windows 11.",
   "type": "module",
   "license": "MIT",
   "author": "BlazzzPlay",
