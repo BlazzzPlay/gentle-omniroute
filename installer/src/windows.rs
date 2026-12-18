@@ -39,7 +39,7 @@ fn command(
         .iter()
         .map(|d| d.join("node.exe"))
         .find(|p| p.is_file());
-    let managed = home.join(".pi/agent/bin");
+    let managed = home.join(".pi/agent").join("bin");
     let launcher = managed.join("pi-launcher.js");
     let managed_cli = (managed.is_absolute()
         && managed.join("pi.cmd").is_file()
