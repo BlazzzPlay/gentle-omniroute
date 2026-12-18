@@ -39,15 +39,32 @@ fn command(
         .iter()
         .map(|d| d.join("node.exe"))
         .find(|p| p.is_file());
+    let managed = home.join(".pi/agent/bin");
+    let launcher = managed.join("pi-launcher.js");
+    let managed_cli = (managed.is_absolute()
+        && managed.join("pi.cmd").is_file()
+        && launcher.is_file()
+        && home.join(".pi/agent/install/current-version").is_file())
+    .then_some(launcher);
+    let configure = |mut cmd: Command| {
+        cmd.current_dir(home).env("PI_CODING_AGENT_DIR", agent);
+        Ok(cmd)
+    };
     for dir in dirs {
         let exe = dir.join("pi.exe");
-        let mut cmd = if exe.is_file() {
+        let cmd = if exe.is_file() {
             Command::new(exe)
         } else if let Some(node) = &node {
-            let Some(cli) = ["@earendil-works", "@mariozechner"]
-                .iter()
-                .find_map(|scope| {
-                    npm_cli(&dir.join("node_modules").join(scope).join("pi-coding-agent"))
+            let Some(cli) = managed_cli
+                .as_ref()
+                .filter(|_| dir == managed)
+                .cloned()
+                .or_else(|| {
+                    ["@earendil-works", "@mariozechner"]
+                        .iter()
+                        .find_map(|scope| {
+                            npm_cli(&dir.join("node_modules").join(scope).join("pi-coding-agent"))
+                        })
                 })
             else {
                 continue;
@@ -58,8 +75,12 @@ fn command(
         } else {
             continue;
         };
-        cmd.current_dir(home).env("PI_CODING_AGENT_DIR", agent);
-        return Ok(cmd);
+        return configure(cmd);
+    }
+    if let (Some(node), Some(cli)) = (node, managed_cli) {
+        let mut cmd = Command::new(node);
+        cmd.arg(cli);
+        return configure(cmd);
     }
     Err("Pi not found".into())
 }
@@ -67,6 +88,46 @@ fn command(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn managed_launch() {
+        let tmp = tempfile::tempdir().unwrap();
+        let home = tmp.path().join("Pi User");
+        let agent = home.join(".gentle-shell/agent");
+        let root = home.join(".pi/agent");
+        let bin = root.join("bin");
+        let other = tmp.path().join("Program Files/nodejs");
+        let node = other.join("node.exe");
+        let launcher = bin.join("pi-launcher.js");
+        for dir in [&bin, &other] {
+            fs::create_dir_all(dir).unwrap();
+            fs::write(dir.join("pi.ps1"), "").unwrap();
+            fs::write(dir.join("pi-launcher.js"), "").unwrap();
+        }
+        fs::write(&node, "").unwrap();
+        fs::write(other.join("pi.cmd"), "").unwrap();
+        let resolve = || command(&home, &agent, vec![other.clone()], None);
+        assert!(resolve().is_err());
+        fs::write(bin.join("pi.cmd"), "").unwrap();
+        assert!(resolve().is_err());
+        fs::create_dir(root.join("install")).unwrap();
+        fs::write(root.join("install/current-version"), "1.0.0").unwrap();
+        let cmd = resolve().unwrap();
+        assert_eq!(cmd.get_program(), node);
+        assert_eq!(cmd.get_args().collect::<Vec<_>>(), [launcher.as_os_str()]);
+        assert_eq!(cmd.get_current_dir(), Some(home.as_path()));
+        assert_eq!(
+            cmd.get_envs().collect::<Vec<_>>(),
+            [(
+                std::ffi::OsStr::new("PI_CODING_AGENT_DIR"),
+                Some(agent.as_os_str())
+            )]
+        );
+        let exe = other.join("pi.exe");
+        fs::write(&exe, "").unwrap();
+        assert_eq!(resolve().unwrap().get_program(), exe);
+        let first = command(&home, &agent, vec![bin, other.clone()], None).unwrap();
+        assert_eq!(first.get_program(), node);
+    }
     #[test]
     fn npm_launch() {
         for (scope, entry) in [
